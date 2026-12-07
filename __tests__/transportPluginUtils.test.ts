@@ -30,20 +30,16 @@ describe('Transport Plugin Utils', () => {
       expect(loggerService.log).toHaveBeenCalledWith(`Installing plugin ${pluginName}`);
     });
 
-    it('should handle errors during plugin installation', async () => {
+    it('should log and rethrow errors during plugin installation', () => {
       const pluginName = 'failing-plugin';
       const mockError = new Error(`Command failed: npm install ${pluginName}`);
       (execSync as jest.Mock).mockImplementation(() => {
         throw mockError;
       });
 
-      installTransportPlugin(pluginName);
+      expect(() => installTransportPlugin(pluginName)).toThrow(mockError);
 
-      expect(loggerService.error).toHaveBeenCalledWith(
-        `Failed to install plugin ${pluginName}:`,
-        Error(`Command failed: npm install ${pluginName}`),
-        'installTransportPlugin',
-      );
+      expect(loggerService.error).toHaveBeenCalledWith(`Failed to install plugin ${pluginName}:`, mockError, 'installTransportPlugin');
     });
   });
 
