@@ -8,5 +8,6 @@ export const installTransportPlugin = (pluginName: string): void => {
     execSync(`npm install ${pluginName}`, { stdio: 'inherit' });
   } catch (error) {
     loggerService.error(`Failed to install plugin ${pluginName}:`, error, 'installTransportPlugin');
+    throw error;
   }
 };
